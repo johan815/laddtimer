@@ -1,0 +1,1477 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="theme-color" content="#0f172a">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <link rel="manifest" href="manifest.json">
+    <link rel="apple-touch-icon" href="icon-192.png">
+    <title>Laddtimer</title>
+    <style>
+        :root {
+            --bg-primary: #0f172a;
+            --bg-secondary: #1e293b;
+            --bg-tertiary: #334155;
+            --text-primary: #f1f5f9;
+            --text-secondary: #94a3b8;
+            --text-muted: #64748b;
+            --accent-blue: #38bdf8;
+            --accent-green: #4ade80;
+            --accent-amber: #fbbf24;
+            --accent-red: #f87171;
+            --radius: 12px;
+            --spacing: 16px;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            min-height: 100vh;
+            min-height: 100dvh;
+            -webkit-font-smoothing: antialiased;
+            padding-bottom: env(safe-area-inset-bottom, 0);
+        }
+
+        header {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 12px var(--spacing);
+            background: var(--bg-secondary);
+            border-bottom: 1px solid var(--bg-tertiary);
+            position: sticky;
+            top: 0;
+            z-index: 10;
+        }
+
+        .header-top {
+            width: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: flex-end;
+            min-height: 24px;
+        }
+
+        .header-logo {
+            display: block;
+            height: 60px;
+            width: auto;
+            opacity: 0.85;
+            margin: 4px 0;
+        }
+
+        header h1 {
+            font-size: 1.2rem;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-top: 2px;
+        }
+
+        .header-icon {
+            font-size: 1.4rem;
+        }
+
+        .settings-btn {
+            background: none;
+            border: none;
+            color: var(--text-secondary);
+            font-size: 1.5rem;
+            cursor: pointer;
+            padding: 8px;
+            border-radius: 8px;
+            transition: background 0.2s;
+        }
+
+        .settings-btn:hover, .settings-btn:active {
+            background: var(--bg-tertiary);
+        }
+
+        main {
+            padding: var(--spacing);
+            max-width: 480px;
+            margin: 0 auto;
+            display: flex;
+            flex-direction: column;
+            gap: var(--spacing);
+        }
+
+        /* Price Banner */
+        .price-banner {
+            background: var(--bg-secondary);
+            border-radius: var(--radius);
+            padding: var(--spacing);
+            text-align: center;
+        }
+
+        .price-banner .label {
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+            margin-bottom: 4px;
+        }
+
+        .price-banner .price {
+            font-size: 2rem;
+            font-weight: 700;
+        }
+
+        .price-banner .unit {
+            font-size: 0.9rem;
+            color: var(--text-secondary);
+            font-weight: 400;
+        }
+
+        .price-banner .zone-info {
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            margin-top: 4px;
+        }
+
+        .price-color-low { color: var(--accent-green); }
+        .price-color-mid { color: var(--accent-amber); }
+        .price-color-high { color: var(--accent-red); }
+
+        /* Tomorrow banner */
+        .tomorrow-banner {
+            background: #1e293b;
+            border: 1px solid var(--accent-amber);
+            border-radius: var(--radius);
+            padding: 10px var(--spacing);
+            font-size: 0.85rem;
+            color: var(--accent-amber);
+            text-align: center;
+            display: none;
+        }
+
+        .tomorrow-banner.visible { display: block; }
+
+        /* Input Section */
+        .input-section {
+            background: var(--bg-secondary);
+            border-radius: var(--radius);
+            padding: var(--spacing);
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .input-group label {
+            display: flex;
+            justify-content: space-between;
+            align-items: baseline;
+            font-size: 0.9rem;
+            color: var(--text-secondary);
+            margin-bottom: 8px;
+        }
+
+        .input-group .value-display {
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+
+        input[type="range"] {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 100%;
+            height: 8px;
+            border-radius: 4px;
+            background: var(--bg-tertiary);
+            outline: none;
+        }
+
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            background: var(--accent-blue);
+            cursor: pointer;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.3);
+        }
+
+        input[type="range"]::-moz-range-thumb {
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            background: var(--accent-blue);
+            cursor: pointer;
+            border: none;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.3);
+        }
+
+        /* Departure section */
+        .departure-group {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .departure-group .section-label {
+            font-size: 0.9rem;
+            color: var(--text-secondary);
+        }
+
+        .radio-option {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 10px 12px;
+            background: var(--bg-tertiary);
+            border-radius: 8px;
+            cursor: pointer;
+            transition: background 0.15s;
+        }
+
+        .radio-option:has(input:checked) {
+            background: #1e3a5f;
+            outline: 1px solid var(--accent-blue);
+        }
+
+        .radio-option input[type="radio"] {
+            accent-color: var(--accent-blue);
+            width: 18px;
+            height: 18px;
+        }
+
+        .radio-option .radio-label {
+            font-size: 0.95rem;
+            flex: 1;
+        }
+
+        .radio-option input[type="time"] {
+            background: var(--bg-primary);
+            border: 1px solid var(--bg-tertiary);
+            color: var(--text-primary);
+            border-radius: 6px;
+            padding: 6px 10px;
+            font-size: 1rem;
+            font-family: inherit;
+        }
+
+        /* CTA Button */
+        .cta-btn {
+            width: 100%;
+            padding: 16px;
+            background: var(--accent-blue);
+            color: #0f172a;
+            border: none;
+            border-radius: var(--radius);
+            font-size: 1.1rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: opacity 0.15s;
+            letter-spacing: 0.02em;
+        }
+
+        .cta-btn:hover { opacity: 0.9; }
+        .cta-btn:active { opacity: 0.8; }
+        .cta-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+
+        /* Result Card */
+        .result-card {
+            background: var(--bg-secondary);
+            border-radius: var(--radius);
+            padding: var(--spacing);
+            border: 1px solid var(--accent-green);
+            display: none;
+        }
+
+        .result-card.visible { display: block; }
+
+        .result-card h2 {
+            font-size: 0.85rem;
+            color: var(--accent-green);
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            margin-bottom: 12px;
+        }
+
+        .result-main {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+            margin-bottom: 16px;
+        }
+
+        .result-item {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .result-item .result-label {
+            font-size: 0.8rem;
+            color: var(--text-secondary);
+        }
+
+        .result-item .result-value {
+            font-size: 1.3rem;
+            font-weight: 700;
+        }
+
+        .result-item.full-width {
+            grid-column: 1 / -1;
+        }
+
+        .result-costs {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            padding-top: 12px;
+            border-top: 1px solid var(--bg-tertiary);
+        }
+
+        .cost-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: baseline;
+        }
+
+        .cost-row .cost-label {
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+        }
+
+        .cost-row .cost-value {
+            font-size: 1rem;
+            font-weight: 600;
+        }
+
+        .cost-row.savings .cost-value {
+            color: var(--accent-green);
+        }
+
+        .cost-row.now-cost .cost-value {
+            color: var(--text-muted);
+            text-decoration: line-through;
+        }
+
+        .result-warning {
+            margin-top: 12px;
+            padding: 10px;
+            background: rgba(251, 191, 36, 0.1);
+            border-radius: 8px;
+            font-size: 0.85rem;
+            color: var(--accent-amber);
+            display: none;
+        }
+
+        .result-warning.visible { display: block; }
+
+        /* Chart */
+        .chart-section {
+            background: var(--bg-secondary);
+            border-radius: var(--radius);
+            padding: var(--spacing);
+        }
+
+        .chart-section h2 {
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            margin-bottom: 12px;
+        }
+
+        .chart-container {
+            width: 100%;
+            overflow: hidden;
+        }
+
+        .chart-container svg {
+            display: block;
+        }
+
+        .chart-legend {
+            display: flex;
+            gap: 16px;
+            margin-top: 10px;
+            flex-wrap: wrap;
+        }
+
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 0.75rem;
+            color: var(--text-muted);
+        }
+
+        .legend-dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 2px;
+        }
+
+        /* Footer */
+        footer {
+            text-align: center;
+            padding: 16px var(--spacing) 24px;
+            max-width: 480px;
+            margin: 0 auto;
+        }
+
+        footer .config-summary {
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            margin-bottom: 4px;
+        }
+
+        footer .attribution {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+        }
+
+        footer .attribution a {
+            color: var(--text-secondary);
+            text-decoration: none;
+        }
+
+        /* Settings Modal */
+        .modal-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.6);
+            z-index: 100;
+            display: none;
+            align-items: flex-end;
+            justify-content: center;
+        }
+
+        .modal-overlay.visible {
+            display: flex;
+        }
+
+        .modal {
+            background: var(--bg-secondary);
+            border-radius: var(--radius) var(--radius) 0 0;
+            padding: var(--spacing);
+            width: 100%;
+            max-width: 480px;
+            max-height: 85vh;
+            overflow-y: auto;
+            animation: slideUp 0.25s ease-out;
+        }
+
+        @keyframes slideUp {
+            from { transform: translateY(100%); }
+            to { transform: translateY(0); }
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .modal-header h2 {
+            font-size: 1.1rem;
+            font-weight: 600;
+        }
+
+        .close-btn {
+            background: none;
+            border: none;
+            color: var(--text-secondary);
+            font-size: 1.5rem;
+            cursor: pointer;
+            padding: 4px 8px;
+        }
+
+        .modal .form-group {
+            margin-bottom: 16px;
+        }
+
+        .modal .form-group label {
+            display: block;
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+            margin-bottom: 6px;
+        }
+
+        .modal .form-group input,
+        .modal .form-group select {
+            width: 100%;
+            padding: 10px 12px;
+            background: var(--bg-primary);
+            border: 1px solid var(--bg-tertiary);
+            color: var(--text-primary);
+            border-radius: 8px;
+            font-size: 1rem;
+            font-family: inherit;
+        }
+
+        .modal .form-group select {
+            appearance: none;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='%2394a3b8' d='M6 8L1 3h10z'/%3E%3C/svg%3E");
+            background-repeat: no-repeat;
+            background-position: right 12px center;
+            padding-right: 36px;
+        }
+
+        .modal .form-group .input-with-unit {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .modal .form-group .input-with-unit input {
+            flex: 1;
+        }
+
+        .modal .form-group .input-unit {
+            font-size: 0.9rem;
+            color: var(--text-secondary);
+            white-space: nowrap;
+        }
+
+        .save-btn {
+            width: 100%;
+            padding: 14px;
+            background: var(--accent-blue);
+            color: #0f172a;
+            border: none;
+            border-radius: var(--radius);
+            font-size: 1rem;
+            font-weight: 700;
+            cursor: pointer;
+            margin-top: 8px;
+        }
+
+        /* Error */
+        .error-msg {
+            background: rgba(248, 113, 113, 0.1);
+            border: 1px solid var(--accent-red);
+            border-radius: var(--radius);
+            padding: 12px var(--spacing);
+            font-size: 0.85rem;
+            color: var(--accent-red);
+            text-align: center;
+            display: none;
+        }
+
+        .error-msg.visible { display: block; }
+
+        /* Loading */
+        .loading {
+            text-align: center;
+            padding: 20px;
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+        }
+
+        .loading::after {
+            content: '';
+            display: inline-block;
+            width: 16px;
+            height: 16px;
+            border: 2px solid var(--bg-tertiary);
+            border-top-color: var(--accent-blue);
+            border-radius: 50%;
+            margin-left: 8px;
+            vertical-align: middle;
+            animation: spin 0.8s linear infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        /* First-time setup nudge */
+        .setup-nudge {
+            background: rgba(56, 189, 248, 0.1);
+            border: 1px solid var(--accent-blue);
+            border-radius: var(--radius);
+            padding: 12px var(--spacing);
+            font-size: 0.85rem;
+            color: var(--accent-blue);
+            text-align: center;
+            display: none;
+            cursor: pointer;
+        }
+
+        .setup-nudge.visible { display: block; }
+    </style>
+</head>
+<body>
+
+<header>
+    <div class="header-top">
+        <button class="settings-btn" id="openSettings" aria-label="Inställningar">&#9881;</button>
+    </div>
+    <img src="logo.png" alt="Bollman Invest" class="header-logo">
+    <h1>BÄSTA TID FÖR LADDNING</h1>
+</header>
+
+<main>
+    <div class="setup-nudge" id="setupNudge">
+        Första gången? Tryck här för att ställa in din bil och laddare.
+    </div>
+
+    <div class="error-msg" id="errorMsg"></div>
+
+    <div class="price-banner" id="priceBanner">
+        <div class="label">Spotpris just nu (exkl. moms och påslag)</div>
+        <div class="price" id="currentPrice">--<span class="unit"> kr/kWh</span></div>
+        <div class="zone-info" id="zoneInfo">SE3</div>
+    </div>
+
+    <div class="tomorrow-banner" id="tomorrowBanner">
+        Morgondagens priser är inte tillgängliga ännu. Publiceras runt kl 13:00.
+    </div>
+
+    <section class="input-section">
+        <div class="input-group">
+            <label>
+                Batterinivå nu
+                <span class="value-display"><span id="currentPctValue">20</span>%</span>
+            </label>
+            <input type="range" id="currentPct" min="0" max="100" value="20" step="5">
+        </div>
+
+        <div class="input-group">
+            <label>
+                Ladda till
+                <span class="value-display"><span id="targetPctValue">80</span>%</span>
+            </label>
+            <input type="range" id="targetPct" min="0" max="100" value="80" step="5">
+        </div>
+
+        <div class="departure-group">
+            <span class="section-label">Avgång</span>
+
+            <label class="radio-option">
+                <input type="radio" name="departure" value="none">
+                <span class="radio-label">Ingen deadline</span>
+            </label>
+
+            <label class="radio-option">
+                <input type="radio" name="departure" value="tomorrow" checked>
+                <span class="radio-label">Imorgon kl</span>
+                <input type="time" id="departureTomorrow" value="06:00">
+            </label>
+
+            <label class="radio-option">
+                <input type="radio" name="departure" value="today">
+                <span class="radio-label">Idag kl</span>
+                <input type="time" id="departureToday" value="22:00">
+            </label>
+        </div>
+    </section>
+
+    <button class="cta-btn" id="calculateBtn">BERÄKNA BÄSTA LADDTID</button>
+
+    <section class="result-card" id="resultCard">
+        <h2>Resultat</h2>
+        <div class="result-main">
+            <div class="result-item">
+                <span class="result-label">Börja ladda</span>
+                <span class="result-value" id="resultStart">--:--</span>
+            </div>
+            <div class="result-item">
+                <span class="result-label">Klar ca</span>
+                <span class="result-value" id="resultEnd">--:--</span>
+            </div>
+            <div class="result-item">
+                <span class="result-label">Laddtid</span>
+                <span class="result-value" id="resultDuration">--</span>
+            </div>
+            <div class="result-item">
+                <span class="result-label">Energi</span>
+                <span class="result-value" id="resultEnergy">--</span>
+            </div>
+        </div>
+        <div class="result-costs">
+            <div class="cost-row">
+                <span class="cost-label">Optimal kostnad</span>
+                <span class="cost-value" id="resultCost">-- kr</span>
+            </div>
+            <div class="cost-row now-cost">
+                <span class="cost-label">Ladda nu kostar</span>
+                <span class="cost-value" id="resultNowCost">-- kr</span>
+            </div>
+            <div class="cost-row savings">
+                <span class="cost-label">Du sparar</span>
+                <span class="cost-value" id="resultSavings">-- kr</span>
+            </div>
+        </div>
+        <div class="result-warning" id="resultWarning"></div>
+    </section>
+
+    <section class="chart-section">
+        <h2>Elpris kommande timmar (spotpris exkl. moms)</h2>
+        <div class="chart-container" id="chartContainer"></div>
+        <div class="chart-legend">
+            <div class="legend-item"><div class="legend-dot" style="background:#60a5fa"></div> Pris</div>
+            <div class="legend-item"><div class="legend-dot" style="background:#4ade80"></div> Optimal</div>
+            <div class="legend-item"><div class="legend-dot" style="background:#374151"></div> Förbi</div>
+        </div>
+    </section>
+</main>
+
+<footer>
+    <div class="config-summary" id="configSummary"></div>
+    <div class="attribution">Priser från <a href="https://www.elprisetjustnu.se" target="_blank" rel="noopener">elprisetjustnu.se</a></div>
+</footer>
+
+<!-- Settings Modal -->
+<div class="modal-overlay" id="settingsOverlay">
+    <div class="modal">
+        <div class="modal-header">
+            <h2>Inställningar</h2>
+            <button class="close-btn" id="closeSettings">&times;</button>
+        </div>
+
+        <div class="form-group">
+            <label for="settingCarModel">Bilmodell</label>
+            <input type="text" id="settingCarModel" placeholder="T.ex. Renault Zoe">
+        </div>
+
+        <div class="form-group">
+            <label for="settingBattery">Batterikapacitet</label>
+            <div class="input-with-unit">
+                <input type="number" id="settingBattery" min="1" max="200" step="1">
+                <span class="input-unit">kWh</span>
+            </div>
+        </div>
+
+        <div class="form-group">
+            <label for="settingCharger">Laddeffekt</label>
+            <div class="input-with-unit">
+                <input type="number" id="settingCharger" min="1" max="50" step="0.1">
+                <span class="input-unit">kW</span>
+            </div>
+        </div>
+
+        <div class="form-group">
+            <label for="settingZone">Elområde</label>
+            <select id="settingZone">
+                <option value="SE1">SE1 - Luleå</option>
+                <option value="SE2">SE2 - Sundsvall</option>
+                <option value="SE3">SE3 - Stockholm</option>
+                <option value="SE4">SE4 - Malmö</option>
+            </select>
+        </div>
+
+        <div class="form-group">
+            <label for="settingEfficiency">Laddeffektivitet</label>
+            <div class="input-with-unit">
+                <input type="number" id="settingEfficiency" min="50" max="100" step="1">
+                <span class="input-unit">%</span>
+            </div>
+        </div>
+
+        <button class="save-btn" id="saveSettings">SPARA</button>
+    </div>
+</div>
+
+<script>
+// ============================================
+// CONSTANTS
+// ============================================
+const API_BASE = 'https://www.elprisetjustnu.se/api/v1/prices';
+const SLOT_MINUTES = 15;
+const SLOT_HOURS = SLOT_MINUTES / 60; // 0.25
+const TAPERED_THRESHOLD = 80; // SOC % where charging slows
+const TAPERED_EFFICIENCY = 0.60;
+
+const DEFAULTS = {
+    carModel: 'Renault Zoe',
+    batteryCapacity: 50,
+    chargerPower: 11,
+    zone: 'SE3',
+    efficiency: 90,
+    lastCurrentPct: 20,
+    lastTargetPct: 80,
+    departureMode: 'tomorrow',
+    departureTomorrowTime: '06:00',
+    departureTodayTime: '22:00',
+    firstRun: true
+};
+
+// ============================================
+// STATE
+// ============================================
+let state = {
+    settings: null,
+    todayPrices: [],
+    tomorrowPrices: [],
+    allPrices: [],
+    tomorrowAvailable: false,
+    lastFetch: null,
+    result: null
+};
+
+// ============================================
+// SETTINGS (localStorage)
+// ============================================
+function loadSettings() {
+    try {
+        const saved = JSON.parse(localStorage.getItem('laddtimer-settings'));
+        return { ...DEFAULTS, ...saved };
+    } catch {
+        return { ...DEFAULTS };
+    }
+}
+
+function saveSettingsToStorage(settings) {
+    localStorage.setItem('laddtimer-settings', JSON.stringify(settings));
+}
+
+// ============================================
+// API FUNCTIONS
+// ============================================
+function formatDateForApi(date) {
+    const y = date.getFullYear();
+    const m = String(date.getMonth() + 1).padStart(2, '0');
+    const d = String(date.getDate()).padStart(2, '0');
+    return { year: y, monthDay: `${m}-${d}` };
+}
+
+function buildUrl(date, zone) {
+    const { year, monthDay } = formatDateForApi(date);
+    return `${API_BASE}/${year}/${monthDay}_${zone}.json`;
+}
+
+async function fetchPricesForDate(date, zone) {
+    const url = buildUrl(date, zone);
+    const resp = await fetch(url);
+    if (!resp.ok) {
+        if (resp.status === 404) return null;
+        throw new Error(`API-fel: HTTP ${resp.status}`);
+    }
+    return resp.json();
+}
+
+async function fetchAllPrices() {
+    const zone = state.settings.zone;
+    const now = new Date();
+    const tomorrow = new Date(now);
+    tomorrow.setDate(tomorrow.getDate() + 1);
+
+    showLoading();
+
+    try {
+        const todayData = await fetchPricesForDate(now, zone);
+        if (!todayData) {
+            throw new Error('Kunde inte hämta dagens elpriser.');
+        }
+        state.todayPrices = todayData;
+
+        let tomorrowData = null;
+        try {
+            tomorrowData = await fetchPricesForDate(tomorrow, zone);
+        } catch {
+            // Expected before 13:00
+        }
+
+        state.tomorrowPrices = tomorrowData || [];
+        state.tomorrowAvailable = !!tomorrowData;
+        state.allPrices = [...state.todayPrices, ...state.tomorrowPrices];
+        state.lastFetch = Date.now();
+
+        hideError();
+        showTomorrowBanner(!state.tomorrowAvailable);
+    } catch (err) {
+        showError(err.message);
+    }
+
+    hideLoading();
+}
+
+// ============================================
+// CALCULATION ENGINE
+// ============================================
+function calculateChargingTime(currentPct, targetPct) {
+    const cap = state.settings.batteryCapacity;
+    const power = state.settings.chargerPower;
+    const normalEff = state.settings.efficiency / 100;
+
+    let energyNeeded = 0;
+
+    if (currentPct >= TAPERED_THRESHOLD) {
+        energyNeeded = ((targetPct - currentPct) / 100) * cap / TAPERED_EFFICIENCY;
+    } else if (targetPct <= TAPERED_THRESHOLD) {
+        energyNeeded = ((targetPct - currentPct) / 100) * cap / normalEff;
+    } else {
+        const normalPart = ((TAPERED_THRESHOLD - currentPct) / 100) * cap / normalEff;
+        const taperedPart = ((targetPct - TAPERED_THRESHOLD) / 100) * cap / TAPERED_EFFICIENCY;
+        energyNeeded = normalPart + taperedPart;
+    }
+
+    const chargingTimeHours = energyNeeded / power;
+    const slots = Math.ceil(chargingTimeHours / SLOT_HOURS);
+
+    return { chargingTimeHours, slots, energyNeeded };
+}
+
+function findContiguousRuns(slots) {
+    if (slots.length === 0) return [];
+    const runs = [];
+    let currentRun = [slots[0]];
+
+    for (let i = 1; i < slots.length; i++) {
+        const prevEnd = new Date(slots[i - 1].time_end).getTime();
+        const currStart = new Date(slots[i].time_start).getTime();
+        if (prevEnd === currStart) {
+            currentRun.push(slots[i]);
+        } else {
+            runs.push(currentRun);
+            currentRun = [slots[i]];
+        }
+    }
+    runs.push(currentRun);
+    return runs;
+}
+
+function findCheapestWindow(priceSlots, requiredSlots, earliestMs, latestEndMs) {
+    // Filter to valid range
+    const valid = priceSlots.filter(slot => {
+        const startMs = new Date(slot.time_start).getTime();
+        const endMs = new Date(slot.time_end).getTime();
+        return startMs >= earliestMs && (latestEndMs === null || endMs <= latestEndMs);
+    });
+
+    // Find contiguous runs and search within each
+    const runs = findContiguousRuns(valid);
+
+    let bestResult = null;
+
+    for (const run of runs) {
+        if (run.length < requiredSlots) continue;
+
+        let currentSum = 0;
+        for (let i = 0; i < requiredSlots; i++) {
+            currentSum += run[i].SEK_per_kWh;
+        }
+
+        let bestSum = currentSum;
+        let bestIdx = 0;
+
+        for (let i = 1; i <= run.length - requiredSlots; i++) {
+            currentSum -= run[i - 1].SEK_per_kWh;
+            currentSum += run[i + requiredSlots - 1].SEK_per_kWh;
+            if (currentSum < bestSum) {
+                bestSum = currentSum;
+                bestIdx = i;
+            }
+        }
+
+        if (!bestResult || bestSum < bestResult.bestSum) {
+            bestResult = {
+                bestSum,
+                windowSlots: run.slice(bestIdx, bestIdx + requiredSlots)
+            };
+        }
+    }
+
+    return bestResult;
+}
+
+function computeCostForSlots(slots, chargerPower) {
+    let sum = 0;
+    for (const s of slots) {
+        sum += s.SEK_per_kWh;
+    }
+    return sum * chargerPower * SLOT_HOURS;
+}
+
+function runOptimization() {
+    const currentPct = parseInt(document.getElementById('currentPct').value);
+    const targetPct = parseInt(document.getElementById('targetPct').value);
+
+    if (targetPct <= currentPct) {
+        showResultWarning('Målnivån måste vara högre än nuvarande nivå.');
+        return null;
+    }
+
+    const { chargingTimeHours, slots: requiredSlots, energyNeeded } = calculateChargingTime(currentPct, targetPct);
+
+    const now = new Date();
+    const nowMs = now.getTime();
+
+    // Round "now" down to the start of current 15-min slot
+    const roundedNow = new Date(now);
+    roundedNow.setMinutes(Math.floor(now.getMinutes() / 15) * 15, 0, 0);
+    const earliestMs = roundedNow.getTime();
+
+    // Determine deadline
+    let latestEndMs = null;
+    const departureMode = document.querySelector('input[name="departure"]:checked').value;
+
+    if (departureMode === 'tomorrow') {
+        const timeStr = document.getElementById('departureTomorrow').value;
+        const [h, m] = timeStr.split(':').map(Number);
+        const dep = new Date(now);
+        dep.setDate(dep.getDate() + 1);
+        dep.setHours(h, m, 0, 0);
+        latestEndMs = dep.getTime();
+    } else if (departureMode === 'today') {
+        const timeStr = document.getElementById('departureToday').value;
+        const [h, m] = timeStr.split(':').map(Number);
+        const dep = new Date(now);
+        dep.setHours(h, m, 0, 0);
+        // If the time is already past, it's not useful
+        if (dep.getTime() <= nowMs) {
+            showResultWarning('Avgångstiden har redan passerat.');
+            return null;
+        }
+        latestEndMs = dep.getTime();
+    } else {
+        // No deadline: use all available data (up to ~24h)
+        latestEndMs = null;
+    }
+
+    // Check if we have price data covering the full period until departure
+    let incompleteData = false;
+    if (latestEndMs !== null && state.allPrices.length > 0) {
+        const lastSlotEnd = new Date(state.allPrices[state.allPrices.length - 1].time_end).getTime();
+        if (lastSlotEnd < latestEndMs) {
+            incompleteData = true;
+        }
+    }
+
+    const result = findCheapestWindow(state.allPrices, requiredSlots, earliestMs, latestEndMs);
+
+    if (!result) {
+        if (incompleteData) {
+            showResultWarning('Kan inte beräkna optimal laddtid – prisdata saknas fram till avgång. Morgondagens priser publiceras runt kl 13:00. Försök igen efter det.');
+        } else {
+            showResultWarning('Inte tillräckligt med tid för att ladda till målnivån. Prova en lägre målnivå eller en senare avgångstid.');
+        }
+        return null;
+    }
+
+    const startTime = new Date(result.windowSlots[0].time_start);
+    const endTime = new Date(result.windowSlots[result.windowSlots.length - 1].time_end);
+    const optimalCost = computeCostForSlots(result.windowSlots, state.settings.chargerPower);
+
+    // "Charge now" comparison
+    const nowSlots = state.allPrices.filter(s => new Date(s.time_start).getTime() >= earliestMs);
+    let chargeNowCost = null;
+    if (nowSlots.length >= requiredSlots) {
+        chargeNowCost = computeCostForSlots(nowSlots.slice(0, requiredSlots), state.settings.chargerPower);
+    }
+
+    // Build warning message if data is incomplete
+    let dataWarning = null;
+    if (incompleteData) {
+        dataWarning = 'OBS: Prisdata saknas för hela perioden fram till avgång. Resultatet baseras bara på tillgängliga priser (idag). Morgondagens priser publiceras runt kl 13:00 – beräkna igen efter det för bästa resultat.';
+    }
+
+    return {
+        startTime,
+        endTime,
+        chargingTimeHours,
+        energyNeeded,
+        optimalCost,
+        chargeNowCost,
+        savings: chargeNowCost !== null ? chargeNowCost - optimalCost : null,
+        windowSlots: result.windowSlots,
+        requiredSlots,
+        dataWarning
+    };
+}
+
+// ============================================
+// CHART RENDERING (SVG)
+// ============================================
+function renderChart(priceSlots, optimalWindow) {
+    const container = document.getElementById('chartContainer');
+    if (!priceSlots || priceSlots.length === 0) {
+        container.innerHTML = '';
+        return;
+    }
+
+    const nowMs = Date.now();
+
+    // Filter: only show from start of today to end of available data
+    const futureSlots = priceSlots;
+
+    if (futureSlots.length === 0) {
+        container.innerHTML = '';
+        return;
+    }
+
+    const width = 400;
+    const height = 160;
+    const labelHeight = 18;
+    const chartHeight = height - labelHeight;
+    const barGap = 0.5;
+    const barWidth = (width / futureSlots.length) - barGap;
+
+    const prices = futureSlots.map(s => s.SEK_per_kWh);
+    const maxPrice = Math.max(...prices);
+    const minPrice = Math.min(...prices);
+    const floor = Math.min(0, minPrice);
+    const range = maxPrice - floor || 1;
+
+    // Determine optimal window time range
+    let optStartMs = 0, optEndMs = 0;
+    if (optimalWindow) {
+        optStartMs = new Date(optimalWindow.windowSlots[0].time_start).getTime();
+        optEndMs = new Date(optimalWindow.windowSlots[optimalWindow.windowSlots.length - 1].time_end).getTime();
+    }
+
+    let svg = `<svg viewBox="0 0 ${width} ${height}" width="100%" preserveAspectRatio="xMidYMid meet" xmlns="http://www.w3.org/2000/svg">`;
+
+    futureSlots.forEach((slot, i) => {
+        const slotStartMs = new Date(slot.time_start).getTime();
+        const slotEndMs = new Date(slot.time_end).getTime();
+
+        const barH = Math.max(((slot.SEK_per_kWh - floor) / range) * (chartHeight - 4), 1);
+        const x = i * (barWidth + barGap);
+        const y = chartHeight - barH;
+
+        let fill;
+        if (optimalWindow && slotStartMs >= optStartMs && slotEndMs <= optEndMs) {
+            fill = '#4ade80';
+        } else if (slotEndMs <= nowMs) {
+            fill = '#374151';
+        } else {
+            fill = '#60a5fa';
+        }
+
+        svg += `<rect x="${x}" y="${y}" width="${Math.max(barWidth, 0.5)}" height="${barH}" fill="${fill}" rx="0.5"/>`;
+    });
+
+    // Current time marker
+    const nowIdx = futureSlots.findIndex(s => {
+        const st = new Date(s.time_start).getTime();
+        const en = new Date(s.time_end).getTime();
+        return nowMs >= st && nowMs < en;
+    });
+    if (nowIdx >= 0) {
+        const x = nowIdx * (barWidth + barGap) + barWidth / 2;
+        svg += `<line x1="${x}" y1="0" x2="${x}" y2="${chartHeight}" stroke="#ffffff" stroke-width="1" stroke-dasharray="3,3" opacity="0.7"/>`;
+        svg += `<text x="${x}" y="${chartHeight + 12}" fill="#ffffff" font-size="7" text-anchor="middle">Nu</text>`;
+    }
+
+    // Time labels - every 4 hours
+    const firstStart = new Date(futureSlots[0].time_start);
+    for (let i = 0; i < futureSlots.length; i++) {
+        const t = new Date(futureSlots[i].time_start);
+        if (t.getMinutes() === 0 && t.getHours() % 4 === 0) {
+            const x = i * (barWidth + barGap);
+            const label = String(t.getHours()).padStart(2, '0');
+            // Show date change
+            const dayLabel = (t.getHours() === 0 && i > 0) ? `${t.getDate()}/${t.getMonth()+1} ` : '';
+            svg += `<text x="${x}" y="${chartHeight + 13}" fill="#64748b" font-size="7">${dayLabel}${label}</text>`;
+        }
+    }
+
+    svg += '</svg>';
+    container.innerHTML = svg;
+}
+
+// ============================================
+// UI FUNCTIONS
+// ============================================
+function showLoading() {
+    const container = document.getElementById('chartContainer');
+    container.innerHTML = '<div class="loading">Hämtar elpriser</div>';
+}
+
+function hideLoading() {}
+
+function showError(msg) {
+    const el = document.getElementById('errorMsg');
+    el.textContent = msg;
+    el.classList.add('visible');
+}
+
+function hideError() {
+    document.getElementById('errorMsg').classList.remove('visible');
+}
+
+function showTomorrowBanner(show) {
+    document.getElementById('tomorrowBanner').classList.toggle('visible', show);
+}
+
+function showResultWarning(msg) {
+    const card = document.getElementById('resultCard');
+    card.classList.add('visible');
+    // Hide main results, show warning
+    card.querySelector('.result-main').style.display = 'none';
+    card.querySelector('.result-costs').style.display = 'none';
+    const warning = document.getElementById('resultWarning');
+    warning.textContent = msg;
+    warning.classList.add('visible');
+}
+
+function formatTime(date) {
+    return String(date.getHours()).padStart(2, '0') + ':' + String(date.getMinutes()).padStart(2, '0');
+}
+
+function formatDuration(hours) {
+    const h = Math.floor(hours);
+    const m = Math.round((hours - h) * 60);
+    if (h === 0) return `${m} min`;
+    if (m === 0) return `${h}h`;
+    return `${h}h ${m}min`;
+}
+
+function displayResult(result) {
+    const card = document.getElementById('resultCard');
+    card.classList.add('visible');
+    card.querySelector('.result-main').style.display = '';
+    card.querySelector('.result-costs').style.display = '';
+    document.getElementById('resultWarning').classList.remove('visible');
+
+    // Determine if start is today or tomorrow
+    const now = new Date();
+    const isToday = result.startTime.getDate() === now.getDate();
+    const startPrefix = isToday ? 'Idag ' : 'Imorgon ';
+    const endIsToday = result.endTime.getDate() === now.getDate();
+    const endPrefix = endIsToday ? 'Idag ' : 'Imorgon ';
+
+    document.getElementById('resultStart').textContent = startPrefix + formatTime(result.startTime);
+    document.getElementById('resultEnd').textContent = endPrefix + formatTime(result.endTime);
+    document.getElementById('resultDuration').textContent = formatDuration(result.chargingTimeHours);
+    document.getElementById('resultEnergy').textContent = result.energyNeeded.toFixed(1) + ' kWh';
+    document.getElementById('resultCost').textContent = result.optimalCost.toFixed(2) + ' kr';
+
+    if (result.chargeNowCost !== null) {
+        document.getElementById('resultNowCost').textContent = result.chargeNowCost.toFixed(2) + ' kr';
+        const savings = result.savings;
+        if (savings > 0) {
+            document.getElementById('resultSavings').textContent = savings.toFixed(2) + ' kr';
+        } else {
+            document.getElementById('resultSavings').textContent = 'Ladda nu är billigast!';
+        }
+    } else {
+        document.getElementById('resultNowCost').textContent = '-';
+        document.getElementById('resultSavings').textContent = '-';
+    }
+
+    // Show data warning if incomplete price data
+    const warning = document.getElementById('resultWarning');
+    if (result.dataWarning) {
+        warning.textContent = result.dataWarning;
+        warning.classList.add('visible');
+    } else {
+        warning.classList.remove('visible');
+    }
+}
+
+function updateCurrentPriceBanner() {
+    const nowMs = Date.now();
+    const currentSlot = state.allPrices.find(s => {
+        const st = new Date(s.time_start).getTime();
+        const en = new Date(s.time_end).getTime();
+        return nowMs >= st && nowMs < en;
+    });
+
+    const priceEl = document.getElementById('currentPrice');
+    const zoneEl = document.getElementById('zoneInfo');
+
+    if (currentSlot) {
+        const price = currentSlot.SEK_per_kWh;
+        priceEl.innerHTML = price.toFixed(2) + '<span class="unit"> kr/kWh</span>';
+
+        // Color based on price level
+        priceEl.className = 'price';
+        if (price < 0.5) priceEl.classList.add('price-color-low');
+        else if (price < 1.5) priceEl.classList.add('price-color-mid');
+        else priceEl.classList.add('price-color-high');
+    } else {
+        priceEl.innerHTML = '--<span class="unit"> kr/kWh</span>';
+        priceEl.className = 'price';
+    }
+
+    const zone = state.settings.zone;
+    const zoneNames = { SE1: 'Luleå', SE2: 'Sundsvall', SE3: 'Stockholm', SE4: 'Malmö' };
+    const dataStatus = state.tomorrowAvailable ? 'Idag + imorgon' : 'Bara idag';
+    zoneEl.textContent = `${zone} - ${zoneNames[zone]} | ${dataStatus}`;
+}
+
+function updateConfigSummary() {
+    const s = state.settings;
+    document.getElementById('configSummary').textContent =
+        `${s.carModel} ${s.batteryCapacity} kWh | ${s.chargerPower} kW laddare`;
+}
+
+function populateSettingsForm() {
+    const s = state.settings;
+    document.getElementById('settingCarModel').value = s.carModel;
+    document.getElementById('settingBattery').value = s.batteryCapacity;
+    document.getElementById('settingCharger').value = s.chargerPower;
+    document.getElementById('settingZone').value = s.zone;
+    document.getElementById('settingEfficiency').value = s.efficiency;
+}
+
+function populateInputs() {
+    const s = state.settings;
+    document.getElementById('currentPct').value = s.lastCurrentPct;
+    document.getElementById('currentPctValue').textContent = s.lastCurrentPct;
+    document.getElementById('targetPct').value = s.lastTargetPct;
+    document.getElementById('targetPctValue').textContent = s.lastTargetPct;
+
+    // Departure
+    const radios = document.querySelectorAll('input[name="departure"]');
+    radios.forEach(r => { r.checked = r.value === s.departureMode; });
+    document.getElementById('departureTomorrow').value = s.departureTomorrowTime;
+    document.getElementById('departureToday').value = s.departureTodayTime;
+}
+
+// ============================================
+// EVENT HANDLERS
+// ============================================
+document.getElementById('currentPct').addEventListener('input', function() {
+    document.getElementById('currentPctValue').textContent = this.value;
+});
+
+document.getElementById('targetPct').addEventListener('input', function() {
+    document.getElementById('targetPctValue').textContent = this.value;
+});
+
+document.getElementById('calculateBtn').addEventListener('click', function() {
+    // Save current inputs
+    state.settings.lastCurrentPct = parseInt(document.getElementById('currentPct').value);
+    state.settings.lastTargetPct = parseInt(document.getElementById('targetPct').value);
+    state.settings.departureMode = document.querySelector('input[name="departure"]:checked').value;
+    state.settings.departureTomorrowTime = document.getElementById('departureTomorrow').value;
+    state.settings.departureTodayTime = document.getElementById('departureToday').value;
+    saveSettingsToStorage(state.settings);
+
+    const result = runOptimization();
+    if (result) {
+        state.result = result;
+        displayResult(result);
+        renderChart(state.allPrices, result);
+    }
+});
+
+// Time input: auto-select matching radio
+document.getElementById('departureTomorrow').addEventListener('focus', function() {
+    document.querySelector('input[name="departure"][value="tomorrow"]').checked = true;
+});
+
+document.getElementById('departureToday').addEventListener('focus', function() {
+    document.querySelector('input[name="departure"][value="today"]').checked = true;
+});
+
+// Settings modal
+document.getElementById('openSettings').addEventListener('click', function() {
+    populateSettingsForm();
+    document.getElementById('settingsOverlay').classList.add('visible');
+});
+
+document.getElementById('closeSettings').addEventListener('click', function() {
+    document.getElementById('settingsOverlay').classList.remove('visible');
+});
+
+document.getElementById('settingsOverlay').addEventListener('click', function(e) {
+    if (e.target === this) {
+        this.classList.remove('visible');
+    }
+});
+
+document.getElementById('saveSettings').addEventListener('click', async function() {
+    const oldZone = state.settings.zone;
+
+    state.settings.carModel = document.getElementById('settingCarModel').value || 'Okänd bil';
+    state.settings.batteryCapacity = parseFloat(document.getElementById('settingBattery').value) || 50;
+    state.settings.chargerPower = parseFloat(document.getElementById('settingCharger').value) || 11;
+    state.settings.zone = document.getElementById('settingZone').value;
+    state.settings.efficiency = parseInt(document.getElementById('settingEfficiency').value) || 90;
+    state.settings.firstRun = false;
+
+    saveSettingsToStorage(state.settings);
+    updateConfigSummary();
+
+    document.getElementById('settingsOverlay').classList.remove('visible');
+    document.getElementById('setupNudge').classList.remove('visible');
+
+    // Refetch if zone changed
+    if (state.settings.zone !== oldZone) {
+        await fetchAllPrices();
+        updateCurrentPriceBanner();
+        renderChart(state.allPrices, state.result);
+    }
+});
+
+// Setup nudge
+document.getElementById('setupNudge').addEventListener('click', function() {
+    populateSettingsForm();
+    document.getElementById('settingsOverlay').classList.add('visible');
+});
+
+// Visibility change: refresh stale data
+document.addEventListener('visibilitychange', async function() {
+    if (document.visibilityState === 'visible' && state.lastFetch) {
+        const elapsed = Date.now() - state.lastFetch;
+        if (elapsed > 30 * 60 * 1000) {
+            await fetchAllPrices();
+            updateCurrentPriceBanner();
+            renderChart(state.allPrices, state.result);
+        }
+    }
+});
+
+// ============================================
+// TOMORROW RETRY LOGIC
+// ============================================
+function scheduleTomorrowRetry() {
+    if (state.tomorrowAvailable) return;
+
+    const now = new Date();
+    const hour = now.getHours();
+
+    if (hour >= 12 && hour <= 15) {
+        setTimeout(async () => {
+            if (!state.tomorrowAvailable) {
+                const tomorrow = new Date();
+                tomorrow.setDate(tomorrow.getDate() + 1);
+                try {
+                    const data = await fetchPricesForDate(tomorrow, state.settings.zone);
+                    if (data) {
+                        state.tomorrowPrices = data;
+                        state.tomorrowAvailable = true;
+                        state.allPrices = [...state.todayPrices, ...state.tomorrowPrices];
+                        showTomorrowBanner(false);
+                        updateCurrentPriceBanner();
+                        renderChart(state.allPrices, state.result);
+                    }
+                } catch {}
+            }
+            scheduleTomorrowRetry();
+        }, 15 * 60 * 1000);
+    }
+}
+
+// ============================================
+// INITIALIZATION
+// ============================================
+async function init() {
+    state.settings = loadSettings();
+    populateInputs();
+    updateConfigSummary();
+
+    // Show setup nudge for first-time users
+    if (state.settings.firstRun) {
+        document.getElementById('setupNudge').classList.add('visible');
+    }
+
+    await fetchAllPrices();
+    updateCurrentPriceBanner();
+    renderChart(state.allPrices, null);
+    scheduleTomorrowRetry();
+
+    // Register service worker
+    if ('serviceWorker' in navigator) {
+        navigator.serviceWorker.register('sw.js').catch(() => {});
+    }
+}
+
+document.addEventListener('DOMContentLoaded', init);
+</script>
+</body>
+</html>
